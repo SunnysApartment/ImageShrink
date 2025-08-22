@@ -169,19 +169,18 @@ export default function FileItem({ file, settings, onUpdate }: FileItemProps) {
           <div className="lg:col-span-2">
             <div className="text-center">
               <h4 className="text-sm font-medium text-slate-700 mb-2">Compressed</h4>
-              <img
-                src={`/api/files/${file.id}/compressed-preview`}
-                alt={`Compressed ${file.name}`}
-                className="w-full h-32 object-cover rounded-lg border border-slate-200"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  target.style.display = 'none';
-                  target.nextElementSibling!.classList.remove('hidden');
-                }}
-              />
-              <div className="w-full h-32 bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center hidden">
-                <span className="text-slate-400 text-sm">Preview unavailable</span>
-              </div>
+              {!imageError ? (
+                <img
+                  src={`/api/files/${file.id}/compressed-preview`}
+                  alt={`Compressed ${file.name}`}
+                  className="w-full h-32 object-cover rounded-lg border border-slate-200"
+                  onError={() => setImageError(true)}
+                />
+              ) : (
+                <div className="w-full h-32 bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center">
+                  <span className="text-slate-400 text-sm">Preview unavailable</span>
+                </div>
+              )}
               <p className="text-xs text-slate-500 mt-1">
                 {file.compressedSize ? formatFileSize(file.compressedSize) : "N/A"}
               </p>

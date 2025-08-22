@@ -12,9 +12,45 @@ export interface IStorage {
 
 export class MemStorage implements IStorage {
   private files: Map<string, UploadedFile>;
+  private compressionQueue: string[] = [];
+  private isProcessing = false;
 
   constructor() {
     this.files = new Map();
+  }
+
+  async addToQueue(fileId: string): Promise<void> {
+    this.compressionQueue.push(fileId);
+    await this.updateFile(fileId, { 
+      status: "queued",
+      queuePosition: this.compressionQueue.length 
+    });
+  }
+
+  async getNextInQueue(): Promise<string | undefined> {
+    return this.compressionQueue.shift();
+  }
+
+  async removeFromQueue(fileId: string): Promise<void> {
+    const index = this.compressionQueue.indexOf(fileId);
+    if (index > -1) {
+      this.compressionQueue.splice(index, 1);
+      // Update queue positions for remaining files
+      for (let i = 0; i < this.compressionQueue.length; i++) {
+        await this.updateFile(this.compressionQueue[i], { queuePosition: i + 1 });
+      }
+    }
+  }
+
+  getQueueStatus(): { queueLength: number; isProcessing: boolean } {
+    return {
+      queueLength: this.compressionQueue.length,
+      isProcessing: this.isProcessing
+    };
+  }
+
+  setProcessingStatus(status: boolean): void {
+    this.isProcessing = status;
   }
 
   async createFile(createFile: CreateUploadedFile): Promise<UploadedFile> {

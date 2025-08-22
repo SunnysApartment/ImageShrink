@@ -63,7 +63,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Compress a file
+  // Add file to compression queue
   app.post("/api/compress/:id", async (req, res) => {
     try {
       const { id } = req.params;
@@ -74,12 +74,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "File not found" });
       }
 
-      // Update status to processing
-      await storage.updateFile(id, { status: "processing", compressionProgress: 0 });
+      // Add to queue
+      await storage.addToQueue(id);
+      
+      // Start processing if not already processing
+      processCompressionQueue();
+
+      res.json({ file: await storage.getFile(id), message: "Added to compression queue" });
+    } catch (error) {
+      console.error("Queue error:", error);
+      res.status(500).json({ message: "Failed to add to queue" });
+    }
+  });
+
+  // Process compression queue
+  async function processCompressionQueue() {
+    const queueStatus = storage.getQueueStatus();
+    if (queueStatus.isProcessing) return;
+
+    storage.setProcessingStatus(true);
+
+    while (true) {
+      const nextFileId = await storage.getNextInQueue();
+      if (!nextFileId) break;
+
+      try {
+        await compressFile(nextFileId);
+      } catch (error) {
+        console.error(`Compression failed for file ${nextFileId}:`, error);
+        await storage.updateFile(nextFileId, { 
+          status: "error", 
+          errorMessage: "Compression failed" 
+        });
+      }
+    }
+
+    storage.setProcessingStatus(false);
+  }
+
+  // Compression function
+  async function compressFile(id: string) {
+    const file = await storage.getFile(id);
+    if (!file) throw new Error("File not found");
+
+    // Update status to processing
+    await storage.updateFile(id, { status: "processing", compressionProgress: 0 });
+
+    // Get default settings (can be enhanced to store per-file settings)
+    const settings = { quality: 75, preset: "web" as "web" | "print" | "email" | "custom", targetUnit: "KB" as const, targetSize: undefined as number | undefined };
 
       // Determine quality based on preset
       let quality = settings.quality;
-      switch (settings.preset) {
+      const preset = settings.preset;
+      switch (preset) {
         case "web":
           quality = 75;
           break;
@@ -88,6 +135,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           break;
         case "email":
           quality = 60;
+          break;
+        case "custom":
+          quality = settings.quality;
           break;
       }
 
@@ -100,7 +150,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let sharpInstance = sharp(file.originalPath);
       
       // Apply web optimizations
-      if (settings.preset === "web") {
+      if (preset === "web") {
         sharpInstance = sharpInstance
           .jpeg({ 
             quality,
@@ -110,7 +160,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             overshootDeringing: true,
             optimiseScans: true
           });
-      } else if (settings.preset === "print") {
+      } else if (preset === "print") {
         sharpInstance = sharpInstance
           .jpeg({ 
             quality,
@@ -118,7 +168,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             mozjpeg: true,
             chromaSubsampling: '4:4:4' // Better color accuracy for print
           });
-      } else if (settings.preset === "email") {
+      } else if (preset === "email") {
         sharpInstance = sharpInstance
           .resize({ width: 1200, withoutEnlargement: true }) // Resize for email
           .jpeg({ 
@@ -157,14 +207,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
         compressionRatio
       });
 
-      res.json({ file: updatedFile });
-    } catch (error) {
-      console.error("Compression error:", error);
-      await storage.updateFile(req.params.id, { 
-        status: "error", 
-        errorMessage: "Compression failed" 
+      return updatedFile;
+  }
+
+  // Batch compress all uploaded files
+  app.post("/api/compress-all", async (req, res) => {
+    try {
+      const settings = compressionSettings.parse(req.body);
+      const files = await storage.getAllFiles();
+      const uploadedFiles = files.filter(f => f.status === "uploaded");
+
+      if (uploadedFiles.length === 0) {
+        return res.json({ message: "No files to compress", queueLength: 0 });
+      }
+
+      // Add all files to queue
+      for (const file of uploadedFiles) {
+        await storage.addToQueue(file.id);
+      }
+
+      // Start processing
+      processCompressionQueue();
+
+      const queueStatus = storage.getQueueStatus();
+      res.json({ 
+        message: `${uploadedFiles.length} files added to compression queue`,
+        queueLength: queueStatus.queueLength
       });
-      res.status(500).json({ message: "Compression failed" });
+    } catch (error) {
+      console.error("Batch compression error:", error);
+      res.status(500).json({ message: "Batch compression failed" });
+    }
+  });
+
+  // Get queue status
+  app.get("/api/queue-status", async (req, res) => {
+    try {
+      const queueStatus = storage.getQueueStatus();
+      const files = await storage.getAllFiles();
+      const queuedFiles = files.filter(f => f.status === "queued" || f.status === "processing");
+      
+      res.json({
+        ...queueStatus,
+        queuedFiles: queuedFiles.length,
+        processingFile: files.find(f => f.status === "processing")?.name || null
+      });
+    } catch (error) {
+      console.error("Queue status error:", error);
+      res.status(500).json({ message: "Failed to get queue status" });
     }
   });
 

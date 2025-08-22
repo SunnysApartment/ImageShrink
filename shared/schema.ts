@@ -15,12 +15,14 @@ export const uploadedFile = z.object({
   width: z.number(),
   height: z.number(),
   mimeType: z.string(),
-  status: z.enum(["uploaded", "processing", "completed", "error"]).default("uploaded"),
+  status: z.enum(["uploaded", "queued", "processing", "completed", "error"]).default("uploaded"),
   compressionProgress: z.number().default(0),
   errorMessage: z.string().optional(),
   originalPath: z.string(),
   compressedPath: z.string().optional(),
   compressionRatio: z.number().optional(),
+  priority: z.number().default(0),
+  queuePosition: z.number().optional(),
 });
 
 export type CompressionSettings = z.infer<typeof compressionSettings>;
