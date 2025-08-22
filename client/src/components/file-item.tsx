@@ -169,8 +169,18 @@ export default function FileItem({ file, settings, onUpdate }: FileItemProps) {
           <div className="lg:col-span-2">
             <div className="text-center">
               <h4 className="text-sm font-medium text-slate-700 mb-2">Compressed</h4>
-              <div className="w-full h-32 bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center">
-                <span className="text-slate-400 text-sm">Compressed</span>
+              <img
+                src={`/api/files/${file.id}/compressed-preview`}
+                alt={`Compressed ${file.name}`}
+                className="w-full h-32 object-cover rounded-lg border border-slate-200"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  target.nextElementSibling!.classList.remove('hidden');
+                }}
+              />
+              <div className="w-full h-32 bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center hidden">
+                <span className="text-slate-400 text-sm">Preview unavailable</span>
               </div>
               <p className="text-xs text-slate-500 mt-1">
                 {file.compressedSize ? formatFileSize(file.compressedSize) : "N/A"}
@@ -180,24 +190,26 @@ export default function FileItem({ file, settings, onUpdate }: FileItemProps) {
         )}
 
         {/* Actions */}
-        <div className="lg:col-span-1 flex flex-col space-y-2">
+        <div className="lg:col-span-1 flex flex-col space-y-2 justify-center">
           <Button
             onClick={handleDownload}
             disabled={file.status !== "completed"}
+            size="sm"
             className="w-full"
             data-testid={`download-button-${file.id}`}
           >
-            <Download className="w-4 h-4 mr-1" />
+            <Download className="w-4 h-4 mr-2" />
             Download
           </Button>
           <Button
             variant="outline"
+            size="sm"
             onClick={() => deleteMutation.mutate()}
             disabled={deleteMutation.isPending}
-            className="w-full text-slate-600 hover:text-red-600"
+            className="w-full text-slate-600 hover:text-red-600 hover:border-red-200"
             data-testid={`remove-button-${file.id}`}
           >
-            <Trash2 className="w-4 h-4 mr-1" />
+            <Trash2 className="w-4 h-4 mr-2" />
             Remove
           </Button>
         </div>

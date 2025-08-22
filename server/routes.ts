@@ -246,6 +246,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get compressed file preview
+  app.get("/api/files/:id/compressed-preview", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const file = await storage.getFile(id);
+      
+      if (!file || !file.compressedPath || file.status !== "completed") {
+        return res.status(404).json({ message: "Compressed file not found" });
+      }
+
+      res.sendFile(path.resolve(file.compressedPath));
+    } catch (error) {
+      console.error("Compressed preview error:", error);
+      res.status(500).json({ message: "Compressed preview failed" });
+    }
+  });
+
   // Delete file
   app.delete("/api/files/:id", async (req, res) => {
     try {
