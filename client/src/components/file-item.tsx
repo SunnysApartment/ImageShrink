@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Download, Trash2, CheckCircle, Loader2, AlertCircle, ArrowDown } from "lucide-react";
+import { Download, Trash2, CheckCircle, Loader2, AlertCircle, ArrowDown, ZoomIn, ArrowLeftRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { UploadedFile, CompressionSettings } from "@shared/schema";
+import ImageComparison from "./image-comparison";
 
 interface FileItemProps {
   file: UploadedFile;
@@ -189,28 +190,82 @@ export default function FileItem({ file, settings, onUpdate }: FileItemProps) {
         )}
 
         {/* Actions */}
-        <div className="lg:col-span-1 flex flex-col space-y-2 justify-center">
-          <Button
-            onClick={handleDownload}
-            disabled={file.status !== "completed"}
-            size="sm"
-            className="w-full"
-            data-testid={`download-button-${file.id}`}
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Download
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => deleteMutation.mutate()}
-            disabled={deleteMutation.isPending}
-            className="w-full text-slate-600 hover:text-red-600 hover:border-red-200"
-            data-testid={`remove-button-${file.id}`}
-          >
-            <Trash2 className="w-4 h-4 mr-2" />
-            Remove
-          </Button>
+        <div className="lg:col-span-1 flex flex-col justify-center space-y-3">
+          <div className="flex gap-2">
+            <Button
+              onClick={handleDownload}
+              disabled={file.status !== "completed"}
+              size="sm"
+              className="flex-1"
+              data-testid={`download-button-${file.id}`}
+            >
+              <Download className="w-4 h-4 mr-1" />
+              Download
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => deleteMutation.mutate()}
+              disabled={deleteMutation.isPending}
+              className="flex-1 text-slate-600 hover:text-red-600 hover:border-red-200"
+              data-testid={`remove-button-${file.id}`}
+            >
+              <Trash2 className="w-4 h-4 mr-1" />
+              Remove
+            </Button>
+          </div>
+          
+          {/* Visual Quality Assessment */}
+          {file.status === "completed" && file.compressionRatio && (
+            <div className="bg-slate-50 rounded-lg p-3 space-y-2">
+              <div className="text-xs font-medium text-slate-700 text-center">
+                Quality Assessment
+              </div>
+              
+              {/* Compression Stats */}
+              <div className="space-y-1">
+                <div className="flex justify-between text-xs text-slate-600">
+                  <span>Size Reduction:</span>
+                  <span className="font-medium text-green-600">{file.compressionRatio}%</span>
+                </div>
+                <div className="flex justify-between text-xs text-slate-600">
+                  <span>Original:</span>
+                  <span>{formatFileSize(file.originalSize)}</span>
+                </div>
+                <div className="flex justify-between text-xs text-slate-600">
+                  <span>Compressed:</span>
+                  <span>{file.compressedSize ? formatFileSize(file.compressedSize) : "N/A"}</span>
+                </div>
+              </div>
+
+              {/* Quality Score */}
+              <div className="pt-2 border-t border-slate-200">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-slate-600">Quality Score:</span>
+                  <div className="flex items-center space-x-1">
+                    <div className={`px-2 py-1 rounded-full text-xs font-medium ${
+                      file.compressionRatio >= 50 
+                        ? 'bg-green-100 text-green-700' 
+                        : file.compressionRatio >= 30 
+                        ? 'bg-yellow-100 text-yellow-700' 
+                        : 'bg-blue-100 text-blue-700'
+                    }`}>
+                      {file.compressionRatio >= 50 ? 'Excellent' : file.compressionRatio >= 30 ? 'Good' : 'Moderate'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Image Comparison Tool */}
+              <div className="pt-2 border-t border-slate-200">
+                <ImageComparison 
+                  file={file}
+                  originalSrc={`/api/files/${file.id}/preview`}
+                  compressedSrc={`/api/files/${file.id}/compressed-preview`}
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
