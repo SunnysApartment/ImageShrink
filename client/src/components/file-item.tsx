@@ -190,7 +190,7 @@ export default function FileItem({ file, settings, onUpdate }: FileItemProps) {
         )}
 
         {/* Actions & Stats */}
-        <div className="lg:col-span-1 flex flex-col justify-center space-y-3">
+        <div className={`${file.status === "completed" ? "lg:col-span-1" : "lg:col-span-3"} flex flex-col justify-center space-y-3`}>
           {/* Action Buttons */}
           <div className="flex gap-2">
             <Button
