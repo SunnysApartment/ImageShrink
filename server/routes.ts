@@ -10,7 +10,7 @@ import JSZip from "jszip";
 
 const upload = multer({ 
   dest: 'uploads/',
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit
   fileFilter: (req, file, cb) => {
     if (file.mimetype === 'image/jpeg' || file.mimetype === 'image/jpg') {
       cb(null, true);
@@ -96,10 +96,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Update progress
       await storage.updateFile(id, { compressionProgress: 25 });
 
-      // Compress the image
-      await sharp(file.originalPath)
-        .jpeg({ quality })
-        .toFile(compressedPath);
+      // Enhanced JPEG compression with web optimization
+      let sharpInstance = sharp(file.originalPath);
+      
+      // Apply web optimizations
+      if (settings.preset === "web") {
+        sharpInstance = sharpInstance
+          .jpeg({ 
+            quality,
+            progressive: true, // Progressive JPEG for web
+            mozjpeg: true,     // Use mozjpeg encoder for better compression
+            trellisQuantisation: true,
+            overshootDeringing: true,
+            optimiseScans: true
+          });
+      } else if (settings.preset === "print") {
+        sharpInstance = sharpInstance
+          .jpeg({ 
+            quality,
+            progressive: false,
+            mozjpeg: true,
+            chromaSubsampling: '4:4:4' // Better color accuracy for print
+          });
+      } else if (settings.preset === "email") {
+        sharpInstance = sharpInstance
+          .resize({ width: 1200, withoutEnlargement: true }) // Resize for email
+          .jpeg({ 
+            quality,
+            progressive: true,
+            mozjpeg: true,
+            trellisQuantisation: true,
+            optimiseScans: true
+          });
+      } else {
+        // Custom settings
+        sharpInstance = sharpInstance
+          .jpeg({ 
+            quality,
+            progressive: settings.targetSize ? true : false,
+            mozjpeg: true
+          });
+      }
+
+      await sharpInstance.toFile(compressedPath);
 
       // Update progress
       await storage.updateFile(id, { compressionProgress: 75 });
@@ -200,7 +239,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "File not found" });
       }
 
-      res.sendFile(file.originalPath, { root: process.cwd() });
+      res.sendFile(path.resolve(file.originalPath));
     } catch (error) {
       console.error("Preview error:", error);
       res.status(500).json({ message: "Preview failed" });

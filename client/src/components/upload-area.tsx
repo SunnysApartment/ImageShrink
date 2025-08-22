@@ -11,6 +11,7 @@ export default function UploadArea({ onUpload }: UploadAreaProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [uploadingFiles, setUploadingFiles] = useState<File[]>([]);
   const { toast } = useToast();
 
   const handleFiles = useCallback(async (files: FileList) => {
@@ -27,10 +28,10 @@ export default function UploadArea({ onUpload }: UploadAreaProps) {
       return;
     }
 
-    if (validFiles.some(file => file.size > 10 * 1024 * 1024)) {
+    if (validFiles.some(file => file.size > 50 * 1024 * 1024)) {
       toast({
         title: "File too large",
-        description: "Please upload files smaller than 10MB",
+        description: "Please upload files smaller than 50MB",
         variant: "destructive"
       });
       return;
@@ -38,6 +39,7 @@ export default function UploadArea({ onUpload }: UploadAreaProps) {
 
     setIsUploading(true);
     setUploadProgress(0);
+    setUploadingFiles(validFiles);
 
     try {
       const formData = new FormData();
@@ -57,7 +59,7 @@ export default function UploadArea({ onUpload }: UploadAreaProps) {
       
       toast({
         title: "Upload successful",
-        description: `${validFiles.length} file(s) uploaded successfully`,
+        description: `${validFiles.length} file${validFiles.length > 1 ? 's' : ''} uploaded successfully`,
       });
       
       onUpload();
@@ -70,6 +72,7 @@ export default function UploadArea({ onUpload }: UploadAreaProps) {
     } finally {
       setIsUploading(false);
       setUploadProgress(0);
+      setUploadingFiles([]);
     }
   }, [toast, onUpload]);
 
@@ -92,7 +95,9 @@ export default function UploadArea({ onUpload }: UploadAreaProps) {
     return (
       <div className="bg-white rounded-xl border border-slate-200 p-6">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-sm font-medium text-slate-700">Uploading files...</span>
+          <span className="text-sm font-medium text-slate-700">
+            Uploading {uploadingFiles.length} file{uploadingFiles.length !== 1 ? 's' : ''}...
+          </span>
           <span className="text-sm text-slate-500">{uploadProgress}%</span>
         </div>
         <div className="w-full bg-slate-200 rounded-full h-2">
@@ -130,7 +135,7 @@ export default function UploadArea({ onUpload }: UploadAreaProps) {
         <Image className="w-4 h-4" />
         <span>Supports: .jpg, .jpeg</span>
         <span className="mx-2">•</span>
-        <span>Max size: 10MB each</span>
+        <span>Max size: 50MB each</span>
       </div>
       <input
         type="file"

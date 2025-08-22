@@ -58,6 +58,12 @@ export default function CompressionSettings({ settings, onSettingsChange }: Comp
               <SelectItem value="custom">Custom</SelectItem>
             </SelectContent>
           </Select>
+          <div className="text-xs text-slate-500 mt-1">
+            {settings.preset === "web" && "Optimized for web with progressive loading"}
+            {settings.preset === "print" && "High quality for printing"}
+            {settings.preset === "email" && "Compressed and resized for email"}
+            {settings.preset === "custom" && "Use custom quality setting"}
+          </div>
         </div>
 
         {/* Target Size */}
