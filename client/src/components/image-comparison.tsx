@@ -34,55 +34,56 @@ export default function ImageComparison({ file, originalSrc, compressedSrc }: Im
 
   if (!isComparing) {
     return (
-      <div className="space-y-3">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setIsComparing(true)}
-          className="w-full"
-          data-testid={`compare-button-${file.id}`}
-        >
-          <ArrowLeftRight className="w-4 h-4 mr-2" />
-          Compare Images
-        </Button>
-      </div>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setIsComparing(true)}
+        className="w-full text-xs py-1 h-8"
+        data-testid={`compare-button-${file.id}`}
+      >
+        <ArrowLeftRight className="w-3 h-3 mr-1" />
+        Compare
+      </Button>
     );
   }
 
   return (
-    <div className="space-y-4">
-      {/* Controls */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2">
-          <Button variant="outline" size="sm" onClick={zoomOut}>
-            <ZoomOut className="w-4 h-4" />
-          </Button>
-          <span className="text-xs text-slate-600">{zoom}%</span>
-          <Button variant="outline" size="sm" onClick={zoomIn}>
-            <ZoomIn className="w-4 h-4" />
-          </Button>
-          <Button variant="outline" size="sm" onClick={resetZoom}>
-            <RotateCcw className="w-4 h-4" />
-          </Button>
+    <div className="fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b">
+          <h3 className="text-lg font-medium">Image Comparison</h3>
+          <div className="flex items-center space-x-2">
+            <Button variant="outline" size="sm" onClick={zoomOut}>
+              <ZoomOut className="w-4 h-4" />
+            </Button>
+            <span className="text-sm text-slate-600 min-w-[40px] text-center">{zoom}%</span>
+            <Button variant="outline" size="sm" onClick={zoomIn}>
+              <ZoomIn className="w-4 h-4" />
+            </Button>
+            <Button variant="outline" size="sm" onClick={resetZoom}>
+              <RotateCcw className="w-4 h-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsComparing(false)}
+            >
+              Close
+            </Button>
+          </div>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setIsComparing(false)}
-        >
-          Close
-        </Button>
-      </div>
 
-      {/* Image Comparison */}
-      <div
-        ref={containerRef}
-        className="relative w-full h-64 bg-slate-100 rounded-lg overflow-hidden cursor-ew-resize"
-        onMouseMove={handleSliderMove}
-        onMouseDown={handleMouseDown}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseUp}
-      >
+        <div className="p-4 space-y-4">
+        {/* Image Comparison */}
+        <div
+          ref={containerRef}
+          className="relative w-full h-96 bg-slate-100 rounded-lg overflow-hidden cursor-ew-resize"
+          onMouseMove={handleSliderMove}
+          onMouseDown={handleMouseDown}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseUp}
+        >
         {/* Original Image */}
         <div
           className="absolute inset-0 overflow-hidden"
@@ -126,25 +127,27 @@ export default function ImageComparison({ file, originalSrc, compressedSrc }: Im
         </div>
       </div>
 
-      {/* Comparison Stats */}
-      <div className="grid grid-cols-2 gap-4 text-xs">
-        <div className="bg-slate-50 p-3 rounded-lg">
-          <div className="font-medium text-slate-700 mb-1">Original</div>
-          <div className="text-slate-600">
-            {Math.round(file.originalSize / 1024)} KB
+        {/* Comparison Stats */}
+        <div className="grid grid-cols-2 gap-4 text-sm">
+          <div className="bg-slate-50 p-3 rounded-lg">
+            <div className="font-medium text-slate-700 mb-1">Original</div>
+            <div className="text-slate-600">
+              {Math.round(file.originalSize / 1024)} KB
+            </div>
+            <div className="text-slate-600">
+              {file.width} × {file.height}
+            </div>
           </div>
-          <div className="text-slate-600">
-            {file.width} × {file.height}
+          <div className="bg-slate-50 p-3 rounded-lg">
+            <div className="font-medium text-slate-700 mb-1">Compressed</div>
+            <div className="text-slate-600">
+              {file.compressedSize ? Math.round(file.compressedSize / 1024) : 0} KB
+            </div>
+            <div className="text-green-600 font-medium">
+              -{file.compressionRatio}% smaller
+            </div>
           </div>
         </div>
-        <div className="bg-slate-50 p-3 rounded-lg">
-          <div className="font-medium text-slate-700 mb-1">Compressed</div>
-          <div className="text-slate-600">
-            {file.compressedSize ? Math.round(file.compressedSize / 1024) : 0} KB
-          </div>
-          <div className="text-green-600 font-medium">
-            -{file.compressionRatio}% smaller
-          </div>
         </div>
       </div>
     </div>
