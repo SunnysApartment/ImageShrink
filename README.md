@@ -1,42 +1,83 @@
-# ImageShrink
+# Overview
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](#license)  
-[![Build Status](https://img.shields.io/github/actions/workflow/status/YourUser/ImageShrink/ci.yml)](#)  
-[![npm version](https://img.shields.io/npm/v/your-package-name.svg)](#)  
+This is a JPEG image compression web application built with a modern React frontend and Express.js backend. The application allows users to upload JPEG images, apply various compression settings, and download optimized versions. It features a clean, responsive interface with real-time progress tracking, batch operations, and detailed compression statistics.
 
----
+# User Preferences
 
-## Description
+Preferred communication style: Simple, everyday language.
 
-**ImageShrink** is a tool that optimizes and compresses images in a project/folder, reducing size (without significant quality loss) to speed up web performance, packaging processes, or storage.  
+# System Architecture
 
-It supports **[list of formats, e.g. JPG, PNG, WebP, GIF, etc.]**, and can be used via CLI or integrated into build pipelines.
+## Frontend Architecture
+- **Framework**: React with TypeScript using Vite as the build tool
+- **Styling**: Tailwind CSS with custom design system variables and shadcn/ui component library
+- **State Management**: TanStack Query (React Query) for server state management and API calls
+- **Routing**: Wouter for lightweight client-side routing
+- **Form Handling**: React Hook Form with Zod validation
+- **UI Components**: Comprehensive set of Radix UI primitives wrapped in custom components
 
----
+## Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript with ESM modules
+- **File Processing**: Sharp library for image manipulation and compression
+- **File Upload**: Multer middleware for handling multipart/form-data
+- **Archive Creation**: JSZip for creating downloadable ZIP files
+- **Development**: Custom Vite integration for seamless development experience
 
-## Features
+## Data Storage
+- **Primary Storage**: In-memory storage implementation for file metadata
+- **Database Ready**: Drizzle ORM configured for PostgreSQL with migration support
+- **File System**: Temporary file storage in uploads directory for processing
 
-- Lossy and lossless compression  
-- Batch mode (process entire directories)  
-- Format conversion (optional)  
-- Quality control (specify quality levels)  
-- Exclude patterns or skip certain files  
-- (Optional) Watch mode or auto-shrink on save  
-- Integration with build tools (Webpack, Gulp, etc.)  
+## API Design
+- **RESTful Endpoints**: Standard REST API for file operations (upload, compress, download, delete)
+- **Real-time Updates**: Polling-based updates for compression progress
+- **Batch Operations**: Support for multiple file uploads and bulk downloads
+- **Error Handling**: Comprehensive error handling with structured responses
 
----
+## Image Processing Pipeline
+- **Upload Validation**: File type and size validation (JPEG only, 10MB limit)
+- **Metadata Extraction**: Automatic extraction of image dimensions and properties
+- **Compression Settings**: Configurable quality, presets (web/print/email), and target sizes
+- **Progress Tracking**: Real-time compression progress updates
+- **Result Statistics**: Compression ratios and file size reduction metrics
 
-## Prerequisites
+## Security & Validation
+- **Input Validation**: Zod schemas for type-safe data validation across frontend and backend
+- **File Type Validation**: Strict JPEG file type enforcement
+- **Size Limits**: Configurable file size limits to prevent abuse
+- **Shared Types**: Common TypeScript types and schemas between client and server
 
-- Node.js (version ≥ **X.Y.Z**)  
-- (Optional) If you use native modules, ensure build tools (e.g. `node-gyp`, Python, build-essentials) are available  
-- (Optional) External libraries or dependencies (e.g., `sharp`, `imagemin`, etc.)
+## Development Setup
+- **Monorepo Structure**: Unified TypeScript configuration across client, server, and shared code
+- **Hot Reload**: Vite development server with Express backend integration
+- **Path Aliases**: Configured import aliases for clean code organization
+- **Error Overlay**: Custom error handling in development environment
 
----
+# External Dependencies
 
-## Installation
+## Core Framework Dependencies
+- **React Ecosystem**: React 18, React DOM, React Hook Form
+- **Backend Framework**: Express.js with TypeScript support
+- **Build Tools**: Vite, ESBuild for production builds
 
-```bash
-git clone https://github.com/SunnysApartment/ImageShrink.git
-cd ImageShrink
-npm install
+## UI & Styling
+- **Component Library**: Radix UI primitives for accessible components
+- **Styling**: Tailwind CSS with PostCSS and Autoprefixer
+- **Icons**: Lucide React icon library
+- **Utilities**: clsx and tailwind-merge for conditional styling
+
+## Data & Validation
+- **Schema Validation**: Zod for runtime type validation
+- **ORM**: Drizzle ORM with PostgreSQL support
+- **Database Driver**: Neon serverless PostgreSQL driver
+
+## File Processing
+- **Image Manipulation**: Sharp for high-performance image processing
+- **File Upload**: Multer for handling multipart form data
+- **Archive Creation**: JSZip for creating downloadable ZIP files
+
+## Development Tools
+- **TypeScript**: Full TypeScript support across the stack
+- **Replit Integration**: Custom Vite plugins for Replit development environment
+- **Session Management**: connect-pg-simple for PostgreSQL session storage
